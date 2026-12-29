@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { Session, LandingPoint } from '@/lib/types';
-import { EVENTS } from '@/lib/constants';
+import { EVENTS, sectorAngleForEvent } from '@/lib/constants';
 import { formatDistance, type DistanceUnit } from '@/lib/units';
 import { getChartTheme, eventColor } from '@/lib/theme';
 import SectorMap from './SectorMap';
@@ -139,6 +139,10 @@ export default function ThrowScatter({ sessions, distanceUnit }: ThrowScatterPro
 
       <SectorMap
         sectorDepth={sectorDepth}
+        // Javelin's narrower sector only when everything on the map is javelin.
+        sectorAngle={sectorAngleForEvent(
+          filteredSessions.every((s) => s.event === 'javelin') ? 'javelin' : undefined,
+        )}
         distanceUnit={distanceUnit}
         points={viewMode === 'heatmap' ? allPoints : []}
         readOnly

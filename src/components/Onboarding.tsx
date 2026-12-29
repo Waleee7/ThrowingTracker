@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { restoreFromFile } from '@/lib/restore';
 import { Profile } from '@/lib/types';
 import { EVENTS } from '@/lib/constants';
 import { type DistanceUnit, parseDistanceToMeters, kgToLbs } from '@/lib/units';
@@ -69,6 +71,8 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   const [goals, setGoals] = useState<AthleteGoal[]>([]);
   // How the athlete reads a tape: US default ft+in, smart-set from body units.
   const [markUnit, setMarkUnit] = useState<DistanceUnit>('ft');
+  const restoreRef = useRef<HTMLInputElement>(null);
+  const [restoreError, setRestoreError] = useState('');
 
   // Imperial body units almost always means feet-and-inches marks (US HS/college).
   const advanceFromBody = () => {
@@ -259,6 +263,24 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
             <button className="onboarding-btn primary" onClick={() => setStep(1)}>
               Get Started
             </button>
+            <button type="button" className="onboarding-restore" onClick={() => restoreRef.current?.click()}>
+              Restore from a backup
+            </button>
+            <input
+              ref={restoreRef}
+              type="file"
+              accept=".json,application/json"
+              style={{ display: 'none' }}
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) setRestoreError((await restoreFromFile(file)) ?? '');
+              }}
+            />
+            {restoreError && <p className="onboarding-restore-error" role="alert">{restoreError}</p>}
+            <p className="onboarding-legal">
+              Your log stays on this device. <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link>
+            </p>
           </div>
         )}
 

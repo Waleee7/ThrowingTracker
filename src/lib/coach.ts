@@ -234,10 +234,24 @@ export function coachGreeting(ctx: AthleteContext): string {
   return `Hey **${ctx.name}** 👋 I'm your **Coach Brain**, and I've gone through your last ${ctx.recent.length} session${ctx.recent.length === 1 ? '' : 's'}.${readyBit}${pbBit}\n\nAsk me about your ${topEvent ? `${topEvent} ` : ''}technique, why a mark stalled, how to taper for a meet — I'll always work from your real numbers, not generic advice.`;
 }
 
+/** Opening line when no live AI is available — says what this actually is. */
+export function quickTipsGreeting(ctx: AthleteContext): string {
+  return `Hey **${ctx.name}**. The live AI coach is off right now, so I'm in **Quick tips mode**: built-in coaching notes matched to your question${ctx.totalSessions > 0 ? ', with your own numbers where they fit' : ''}. Pick a topic below.`;
+}
+
+/** Questions the quick tips can actually answer. */
+export const QUICK_TIP_QUESTIONS = [
+  'Why am I plateauing?',
+  'How should I taper for a meet?',
+  'Is my training load too high?',
+  'Which lifts help my throw?',
+  'Give me technique cues',
+  'Does wind matter?',
+];
+
 /**
- * Smart offline fallback — used when no API key is configured or the live call
- * fails, so a demo never dies on stage. Keyword-routed and grounded in the
- * athlete's real context so it still looks intelligent.
+ * Quick tips — used when no API key is configured or the live call fails.
+ * Keyword-routed and grounded in the athlete's own context.
  */
 export function localFallbackReply(ctx: AthleteContext | null, userMessage: string): string {
   const q = userMessage.toLowerCase();
@@ -250,7 +264,7 @@ export function localFallbackReply(ctx: AthleteContext | null, userMessage: stri
   const has = (...keys: string[]) => keys.some((k) => q.includes(k));
 
   if (has('plateau', 'stuck', 'stall', 'not improving', "can't pr", 'stopped improving')) {
-    return `Plateaus in the throws are almost always **velocity** or **position**, not effort, ${name}.\n\n- **Release velocity drives distance** (range scales with the square of speed) — if marks have stalled, your speed at release has likely stalled. Train it directly with **overweight/underweight implements** (Bondarchuk's overload–underload principle).\n- **Audit positions on video**, not feel — most stalls trace to an early upper body or a soft block side.\n- **Check your load:** ${ready?.available ? `you're at ${ready.score}/100 (${ready.label})` : 'log a few more sessions for a readiness read'} — a plateau under high fatigue is often a recovery problem, not a technique one.\n\nWant me to break down a specific ${topEvent ? `${topEvent} ` : ''}position?`;
+    return `Plateaus in the throws are almost always **velocity** or **position**, not effort, ${name}.\n\n- **Release velocity drives distance** (range scales with the square of speed) — if marks have stalled, your speed at release has likely stalled. Train it directly with **overweight/underweight implements** (Bondarchuk's overload–underload principle).\n- **Audit positions on video**, not feel — most stalls trace to an early upper body or a soft block side.\n- **Check your load:** ${ready?.available ? `you're at ${ready.score}/100 (${ready.label})` : 'log a few more sessions for a readiness read'} — a plateau under high fatigue is often a recovery problem, not a technique one.\n\nStart with one ${topEvent ? `${topEvent} ` : ''}position, film it, and fix that before the next.`;
   }
 
   if (has('taper', 'peak', 'meet', 'competition', 'comp day')) {
@@ -273,11 +287,11 @@ export function localFallbackReply(ctx: AthleteContext | null, userMessage: stri
   }
 
   if (has('technique', 'form', 'cue', 'fix', 'drill')) {
-    return `Happy to get technical, ${name}. A few universal throws cues:\n\n- **Be patient with the upper body** — let the lower half lead; throwing "with the arm" early kills distance.\n- **Long path on the implement** — the more distance you accelerate it over, the faster it leaves.\n- **Block the non-throwing side** — a firm left side (for a righty) converts rotation into release speed.\n\nTell me your event and the part of the throw that feels off, and I'll narrow it ${topEvent ? `to ${topEvent}-specific cues` : 'down for you'}.`;
+    return `Happy to get technical, ${name}. A few universal throws cues:\n\n- **Be patient with the upper body** — let the lower half lead; throwing "with the arm" early kills distance.\n- **Long path on the implement** — the more distance you accelerate it over, the faster it leaves.\n- **Block the non-throwing side** — a firm left side (for a righty) converts rotation into release speed.\n\nFor event-by-event cues and common faults, open the **Technique** library.`;
   }
 
   // Default: summarize their data + one actionable nudge.
   const pbBit = topPb ? ` Your top mark on record is **${formatDistance(topPb.mark, unit)}** in the ${topPb.eventName}.` : '';
   const readyBit = ready?.available ? ` You're reading ${ready.score}/100 (${ready.label}).` : '';
-  return `Good question, ${name}.${pbBit}${readyBit}\n\nFrom what I can see in your log, the highest-leverage move for most throwers is to **train release velocity directly** and **video your positions** rather than chasing distance by feel. Tell me what you want to dig into — technique, a plateau, a taper, or your training load — and I'll get specific with your numbers.`;
+  return `I don't have a quick tip for that one, ${name}.${pbBit}${readyBit}\n\nI can cover **plateaus, peak-week taper, training load and recovery, strength work, wind** and **technique cues**. A good default for most throwers: train release velocity and film your positions rather than chasing distance by feel.`;
 }

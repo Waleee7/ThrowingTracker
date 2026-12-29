@@ -5797,3 +5797,106 @@ textarea:focus-visible, [tabindex]:focus-visible {
 @media (max-width: 767px) {
   .app .storage-alert { bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); }
 }
+
+/* ============================================================================
+   LAUNCH SPLASH — spin, release, land. Every track shares one 1450ms clock
+   (SPLASH_MS in lib/splash.ts). CSS alone removes it, so slow JS can't trap
+   anyone; lib/splash.ts only suppresses repeats and handles tap-to-skip.
+   ============================================================================ */
+.launch {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  background: var(--bg); color: var(--text); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: tt-splash-out 1450ms linear forwards;
+}
+html.no-splash .launch { display: none; }
+html.splash-skip .launch { animation: tt-splash-skip 180ms ease-out forwards; }
+.launch-mark { overflow: visible; animation: tt-mark 1450ms var(--ease-broadcast) both; }
+.launch-word {
+  font-family: var(--font-display); font-size: clamp(30px, 9vw, 40px); line-height: 1.1;
+  text-transform: uppercase; letter-spacing: 0.02em;
+  animation: tt-word 1450ms var(--ease-broadcast) both;
+}
+.launch-word span { color: var(--accent); }
+.launch-sector { stroke-dasharray: 1; animation: tt-sector 1450ms ease-out both; }
+.launch-trail { stroke-dasharray: 1; animation: tt-trail 1450ms ease-out both; }
+.launch-ball { animation: tt-ball 1450ms linear both; }
+.launch-ripple { opacity: 0; transform-origin: 28px 12px; animation: tt-ripple 1450ms ease-out both; }
+@keyframes tt-splash-out { 0%, 87% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes tt-splash-skip { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
+@keyframes tt-mark { 0% { transform: scale(0.9); } 14%, 63% { transform: scale(1); } 69% { transform: scale(1.06); } 78%, 100% { transform: scale(1); } }
+@keyframes tt-word { 0%, 46% { opacity: 0; transform: translateY(12px); } 68%, 100% { opacity: 1; transform: translateY(0); } }
+@keyframes tt-sector { 0%, 6% { stroke-dashoffset: 1; } 32%, 100% { stroke-dashoffset: 0; } }
+/* offset starts past the path length so the round cap leaves no dot before release */
+@keyframes tt-trail { 0%, 36% { stroke-dashoffset: 1; opacity: 0; } 38% { opacity: 1; } 64%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes tt-ripple { 0%, 62% { opacity: 0; transform: scale(1); } 66% { opacity: 0.9; } 86%, 100% { opacity: 0; transform: scale(3); } }
+@keyframes tt-ball {
+  0% { transform: translate(-8.8px, 21.4px); }
+  6% { transform: translate(-8.8px, 21.4px); }
+  9.8% { transform: translate(-8.8px, 18.7px); }
+  13.5% { transform: translate(-7.2px, 16.2px); }
+  17.3% { transform: translate(-4.1px, 15.0px); }
+  21% { transform: translate(-0.6px, 16.3px); }
+  24.8% { transform: translate(1.0px, 19.9px); }
+  28.5% { transform: translate(-0.8px, 23.8px); }
+  32.3% { transform: translate(-5.3px, 24.8px); }
+  36% { transform: translate(-8.8px, 21.4px); }
+  39.5% { transform: translate(-8.3px, 17.3px); }
+  43% { transform: translate(-7.5px, 13.0px); }
+  46.5% { transform: translate(-6.5px, 9.1px); }
+  50% { transform: translate(-5.2px, 5.8px); }
+  53.5% { transform: translate(-3.6px, 3.3px); }
+  57% { transform: translate(-2.1px, 1.5px); }
+  60.5% { transform: translate(-0.7px, 0.5px); }
+  64% { transform: translate(0.0px, 0.0px); }
+  100% { transform: translate(0, 0); }
+}
+/* Reduced motion: the finished logo, held briefly, then a fade. !important is
+   needed to outrank the blanket reduced-motion guard above. */
+@media (prefers-reduced-motion: reduce) {
+  .launch { animation: tt-splash-out 700ms linear forwards !important; animation-duration: 700ms !important; }
+  .launch-mark, .launch-word, .launch-sector, .launch-trail, .launch-ball, .launch-ripple { animation: none !important; }
+  html.splash-skip .launch { animation: tt-splash-skip 120ms linear forwards !important; animation-duration: 120ms !important; }
+}
+/* Spinner only appears if loading outlasts a blink (and sits under the splash). */
+.loading-spinner { animation: spin 1s linear infinite, tt-late 0.3s 0.5s both; }
+@keyframes tt-late { from { opacity: 0; } to { opacity: 1; } }
+
+/* ============================================================================
+   LAUNCH-READINESS surfaces: sample-data label, legal links, legal pages,
+   not-found / error screens.
+   ============================================================================ */
+.app .sample-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 768px;
+  margin: 12px auto 0; width: calc(100% - 32px); padding: 8px 8px 8px 14px; font-size: 13px; line-height: 1.35;
+  border: 1px dashed var(--accent); border-radius: var(--radius-md); color: var(--text); }
+.app .sample-banner button { min-height: 36px; padding: 0 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: 700 13px var(--font-sans); cursor: pointer; }
+.app .data-hint { margin-bottom: 14px; line-height: 1.5; }
+.legal-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 20px; margin: 4px 0 8px; }
+.legal-links a { font-size: 13px; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; padding: 10px 2px; }
+.app .onboarding-restore { display: block; margin: 8px auto 0; min-height: 44px; background: none; border: 0; cursor: pointer;
+  color: var(--text-muted); font: 600 14px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; }
+.app .onboarding-restore-error { text-align: center; font-size: 13px; color: var(--danger); }
+.app .onboarding-legal { text-align: center; font-size: 12px; line-height: 1.6; color: var(--text-muted); margin-top: 6px; }
+.app .onboarding-legal a, .app .coach-disclaimer a { color: inherit; text-decoration: underline; }
+
+.plain-page { max-width: 680px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 20px 64px; color: var(--text); font-family: var(--font-sans); }
+.plain-home { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); text-decoration: none; font-family: var(--font-display); font-size: 20px; }
+.plain-page h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(34px, 9vw, 48px); line-height: 1.05; margin: 28px 0 8px; }
+.plain-page h2 { font-size: 17px; font-weight: 700; margin: 28px 0 8px; }
+.plain-page p, .plain-page li { font-size: 15px; line-height: 1.65; color: var(--text-2); }
+.plain-page p + p, .plain-page ul + p, .plain-page p + ul { margin-top: 10px; }
+.plain-page ul { padding-left: 20px; }
+.plain-page .updated { font-size: 13px; color: var(--text-muted); }
+.plain-page a:not(.plain-home):not(.primary-button) { color: var(--text); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.plain-page .legal-links { justify-content: flex-start; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 12px; }
+.plain-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.plain-actions > * { min-height: 48px; padding: 0 22px; border-radius: var(--radius-md); display: inline-flex; align-items: center;
+  font: 700 15px var(--font-sans); cursor: pointer; text-decoration: none; }
+.plain-actions .primary-button { background: var(--accent); color: #fff; border: 0; text-transform: none; }
+.plain-actions .secondary-button { background: var(--surface); color: var(--text); border: 1px solid var(--border); text-transform: none; }
+/* Welcome bullets read as a list, not centred fragments. */
+.app .onboarding-feature { text-align: left; align-items: baseline; }
+/* Height and weight each need the full row on a phone, or the unit pickers clip. */
+@media (max-width: 479px) { .app .form-row { grid-template-columns: minmax(0, 1fr); } }

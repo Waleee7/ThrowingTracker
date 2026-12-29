@@ -1,26 +1,30 @@
 // AI Coach Brain (W10) — server route. The ONLY place the Claude API key lives.
 // Streams plain-text deltas back to the client. If no key is configured or the
-// live call fails, it streams a smart local fallback instead, so a demo never
-// dies on stage.
+// live call fails, it streams built-in "quick tips" instead, labelled as such
+// by the x-coach-mode header.
 
 import Anthropic from '@anthropic-ai/sdk';
+import { type AthleteContext, formatAthleteContext, localFallbackReply } from '@/lib/coach';
 import {
-  type CoachMessage,
-  type AthleteContext,
-  formatAthleteContext,
-  localFallbackReply,
-} from '@/lib/coach';
+  LIMITS,
+  clientIp,
+  createRateLimiter,
+  isSameOrigin,
+  readBodyCapped,
+  sanitizeContext,
+  trimConversation,
+} from '@/lib/coach-guard';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-// Default to Sonnet 4.6 — fast first-token + streams beautifully for a live demo.
+// Default to Sonnet 4.6 — fast first-token + streams well.
 // Bump to depth with COACH_MODEL=claude-opus-4-8 (no code change needed).
 const COACH_MODEL = process.env.COACH_MODEL || 'claude-sonnet-4-6';
 const MAX_TOKENS = 1200;
 
 // Synthesized from published, citable throws-coaching sources. Cached as a stable
-// prefix (prompt caching) so repeated demo questions are cheap + fast.
+// prefix (prompt caching) so repeated questions are cheap + fast.
 const COACH_CORPUS = `You are the **Coach Brain** inside ThrowingTracker — an AI training partner for track & field throwers (shot put, discus, hammer, weight throw, javelin). You speak like a sharp, supportive throws coach who has read the literature: encouraging but honest, never hype for its own sake.
 
 WHO YOU ARE
@@ -84,44 +88,63 @@ function headers(mode: 'live' | 'fallback'): HeadersInit {
   };
 }
 
+// Best effort on serverless (per instance, reset on cold start) — see
+// lib/coach-guard.ts. Set a spend limit on the API key as the real ceiling.
+const perIp = createRateLimiter([
+  { ms: 60_000, max: 10 },
+  { ms: 86_400_000, max: 100 },
+]);
+// Across all callers: past this, answer with quick tips instead of spending.
+const liveBudget = createRateLimiter([{ ms: 3_600_000, max: 300 }]);
+
+/** Lets the UI label itself honestly before the first message. */
+export async function GET(): Promise<Response> {
+  return Response.json(
+    { mode: process.env.ANTHROPIC_API_KEY ? 'live' : 'fallback' },
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
+}
+
+function fallbackResponse(context: AthleteContext | null, lastUser: string): Response {
+  return new Response(simulatedStream(localFallbackReply(context, lastUser)), {
+    headers: headers('fallback'),
+  });
+}
+
 export async function POST(req: Request): Promise<Response> {
-  let body: { messages?: unknown; context?: unknown };
+  if (!isSameOrigin(req.headers)) return new Response('Forbidden', { status: 403 });
+
+  const limit = perIp(clientIp(req.headers));
+  if (!limit.ok) {
+    const wait = limit.retryAfter > 90 ? 'later today' : `in ${limit.retryAfter} seconds`;
+    return new Response(`Coach is getting a lot of questions from your connection. Try again ${wait}.`, {
+      status: 429,
+      headers: { 'Retry-After': String(limit.retryAfter) },
+    });
+  }
+
+  const text = await readBodyCapped(req, LIMITS.bodyBytes);
+  if (text === null) return new Response('That message is too large. Try a shorter one.', { status: 413 });
+
+  let body: { messages?: unknown; context?: unknown } | null;
   try {
-    body = await req.json();
+    body = JSON.parse(text);
   } catch {
     return new Response('Invalid JSON body', { status: 400 });
   }
 
-  const context = (body.context ?? null) as AthleteContext | null;
-
-  const raw = Array.isArray(body.messages) ? (body.messages as CoachMessage[]) : [];
-  const convo = raw
-    .filter(
-      (m) =>
-        m &&
-        (m.role === 'user' || m.role === 'assistant') &&
-        typeof m.content === 'string' &&
-        m.content.trim().length > 0,
-    )
-    .slice(-12)
-    .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
-
-  // The Messages API must start with a user turn.
-  while (convo.length && convo[0].role === 'assistant') convo.shift();
+  const context = sanitizeContext(body?.context);
+  const convo = trimConversation(body?.messages);
   if (convo.length === 0) return new Response('No messages provided', { status: 400 });
 
   const lastUser = convo[convo.length - 1].content;
   const apiKey = process.env.ANTHROPIC_API_KEY;
 
-  // No key → graceful offline fallback (keeps the demo alive without secrets).
-  if (!apiKey) {
-    return new Response(simulatedStream(localFallbackReply(context, lastUser)), {
-      headers: headers('fallback'),
-    });
-  }
+  // No key (or hourly budget spent) → built-in quick tips.
+  if (!apiKey || !liveBudget('all').ok) return fallbackResponse(context, lastUser);
 
   const contextText = context
-    ? formatAthleteContext(context)
+    ? formatAthleteContext(context).slice(0, LIMITS.contextChars)
     : 'No athlete data was provided for this session.';
 
   try {
@@ -142,34 +165,41 @@ export async function POST(req: Request): Promise<Response> {
       messages: convo,
     });
 
+    const events = sdkStream[Symbol.asyncIterator]();
+    const nextText = async (): Promise<string | null> => {
+      for (;;) {
+        const { done, value } = await events.next();
+        if (done) return null;
+        if (value.type === 'content_block_delta' && value.delta.type === 'text_delta' && value.delta.text) {
+          return value.delta.text;
+        }
+      }
+    };
+
+    // Wait for the first words before answering, so the mode header is true: a
+    // bad key or an outage shows up here and is labelled as quick tips.
+    const first = await nextText();
+    if (first === null) return fallbackResponse(context, lastUser);
+
     const readable = new ReadableStream<Uint8Array>({
       async start(controller) {
-        let gotText = false;
+        controller.enqueue(encoder.encode(first));
         try {
-          for await (const event of sdkStream) {
-            if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
-              const t = event.delta.text;
-              if (t) {
-                gotText = true;
-                controller.enqueue(encoder.encode(t));
-              }
-            }
+          for (let t = await nextText(); t !== null; t = await nextText()) {
+            controller.enqueue(encoder.encode(t));
           }
         } catch {
-          // Failed before producing anything → swap in the fallback so the user
-          // still gets a useful answer. If it failed mid-stream, just stop.
-          if (!gotText) controller.enqueue(encoder.encode(localFallbackReply(context, lastUser)));
-        } finally {
-          controller.close();
+          // Failed mid-stream: keep what we have.
         }
+        try { controller.close(); } catch { /* reader already gone */ }
+      },
+      cancel() {
+        sdkStream.abort(); // stop paying for an answer nobody is reading
       },
     });
 
     return new Response(readable, { headers: headers('live') });
   } catch {
-    // Construction/auth error → fallback.
-    return new Response(simulatedStream(localFallbackReply(context, lastUser)), {
-      headers: headers('fallback'),
-    });
+    return fallbackResponse(context, lastUser);
   }
 }

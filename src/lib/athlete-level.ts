@@ -41,6 +41,17 @@ export interface AthleteLevelResult {
   reasons: string[];
 }
 
+const GRADE_NAMES: Record<GradeLevel, string> = {
+  youth: 'youth throwers',
+  middle_school: 'middle school',
+  hs_freshman: 'high school freshmen',
+  hs_sophomore: 'high school sophomores',
+  hs_junior: 'high school juniors',
+  hs_senior: 'high school seniors',
+  college: 'college throwers',
+  post_collegiate: 'post-collegiate throwers',
+};
+
 const GRADE_TO_BASE_LEVEL: Record<GradeLevel, AthleteLevel> = {
   youth: 'rookie',
   middle_school: 'rookie',
@@ -204,12 +215,12 @@ function maxLevel(a: AthleteLevel, b: AthleteLevel): AthleteLevel {
 export function deriveAthleteLevel(inputs: AthleteLevelInputs): AthleteLevelResult {
   const reasons: string[] = [];
   let level: AthleteLevel = GRADE_TO_BASE_LEVEL[inputs.grade];
-  reasons.push(`Grade ${inputs.grade} → base level ${level}`);
+  reasons.push(`Starting level for ${GRADE_NAMES[inputs.grade]}`);
 
   for (const pr of inputs.prs) {
     const prTier = getSkillTierForPR(pr, inputs.sex);
     if (LEVEL_RANK[prTier] > LEVEL_RANK[level]) {
-      reasons.push(`${pr.event} PR of ${pr.mark}${pr.unit} promotes to ${prTier}`);
+      reasons.push(`Your ${pr.event.replace('-', ' ')} best moves you up to ${prTier}`);
       level = maxLevel(level, prTier);
     }
   }
@@ -224,10 +235,10 @@ export function deriveAthleteLevel(inputs: AthleteLevelInputs): AthleteLevelResu
     inputs.goals.includes('state_meet') || inputs.goals.includes('college_scholarship');
 
   if (hasEliteGoal && LEVEL_RANK[level] < LEVEL_RANK['elite']) {
-    reasons.push('Goal includes national/olympic → elite features surfaced');
+    reasons.push('Your national or Olympic goal unlocks the elite tools');
     level = 'elite';
   } else if (hasCompetitorGoal && LEVEL_RANK[level] < LEVEL_RANK['competitor']) {
-    reasons.push('Goal includes state meet/college → competitor features surfaced');
+    reasons.push('Your state or college goal unlocks the competitor tools');
     level = 'competitor';
   }
 

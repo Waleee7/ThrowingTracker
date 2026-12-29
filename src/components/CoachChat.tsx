@@ -6,10 +6,13 @@
 // personalized the moment it loads.
 
 import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import {
   buildAthleteContext,
   coachGreeting,
+  quickTipsGreeting,
+  QUICK_TIP_QUESTIONS,
   suggestedQuestions,
   COACH_DISCLAIMER,
   type CoachMessage,
@@ -24,14 +27,29 @@ export default function CoachChat() {
     [app.profile, app.sessions],
   );
 
-  const [greeting] = useState(() => coachGreeting(context));
+  const [liveGreeting] = useState(() => coachGreeting(context));
   const [messages, setMessages] = useState<CoachMessage[]>([]);
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const [mode, setMode] = useState<'live' | 'fallback' | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
-  const suggestions = useMemo(() => suggestedQuestions(context), [context]);
+  const greeting = mode === 'fallback' ? quickTipsGreeting(context) : liveGreeting;
+  const suggestions = useMemo(
+    () => (mode === 'fallback' ? QUICK_TIP_QUESTIONS : suggestedQuestions(context)),
+    [context, mode],
+  );
+
+  // Ask up front which mode we're in, so the screen is honest before the first
+  // question. Offline or failed: leave it unlabelled until a reply says.
+  useEffect(() => {
+    let active = true;
+    fetch('/api/coach')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (active && (d?.mode === 'live' || d?.mode === 'fallback')) setMode(d.mode); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   // Follow the stream by scrolling the app's main scroll container — but only if
   // the user is already near the bottom, so scrolling up to re-read isn't hijacked.
@@ -60,13 +78,19 @@ export default function CoachChat() {
         const res = await fetch('/api/coach', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ messages: history, context }),
+          // The server trims again; this just keeps long chats under its size cap.
+          body: JSON.stringify({ messages: history.slice(-10).map((m) => ({ ...m, content: m.content.slice(0, 2000) })), context }),
           signal: controller.signal,
         });
 
-        setMode(res.headers.get('x-coach-mode') === 'fallback' ? 'fallback' : 'live');
-
+        // The route explains rate limits and oversize messages in plain text.
+        if (res.status === 429 || res.status === 413) {
+          const why = await res.text();
+          setMessages([...history, { role: 'assistant', content: why }]);
+          return;
+        }
         if (!res.ok || !res.body) throw new Error(`Coach request failed (${res.status})`);
+        setMode(res.headers.get('x-coach-mode') === 'fallback' ? 'fallback' : 'live');
 
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
@@ -91,7 +115,9 @@ export default function CoachChat() {
               role: 'assistant',
               content: aborted
                 ? '_(stopped)_'
-                : "Hmm, I couldn't reach the coaching engine just now. Give it another shot in a sec.",
+                : navigator.onLine
+                  ? "I couldn't reach the coach just now. Give it another shot in a moment."
+                  : "You're offline, and the coach needs a connection. Logging and your history still work.",
             };
           }
           return next;
@@ -125,11 +151,15 @@ export default function CoachChat() {
         </div>
         <div className="coach-hero-text">
           <h2 className="coach-hero-title">Coach Brain</h2>
-          <p className="coach-hero-sub">Your AI throws coach — trained on the playbook, tuned to your data</p>
+          <p className="coach-hero-sub">
+            {mode === 'fallback'
+              ? 'Built-in coaching tips, matched to your log'
+              : 'AI throws coach that reads your training log'}
+          </p>
         </div>
         {mode && (
           <span className={`coach-mode-badge ${mode}`}>
-            {mode === 'live' ? 'Live · Claude' : 'Offline demo'}
+            {mode === 'live' ? 'Live · Claude' : 'Quick tips mode'}
           </span>
         )}
       </div>
@@ -186,6 +216,8 @@ export default function CoachChat() {
           placeholder="Ask your coach anything…"
           value={input}
           rows={1}
+          maxLength={1000}
+          aria-label="Message the coach"
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}
           disabled={isStreaming}
@@ -201,7 +233,10 @@ export default function CoachChat() {
         )}
       </form>
 
-      <p className="coach-disclaimer">{COACH_DISCLAIMER}</p>
+      <p className="coach-disclaimer">
+        {COACH_DISCLAIMER} Your messages and a summary of your log are sent to our server
+        {mode === 'fallback' ? '' : ' and to Anthropic'}. <Link href="/privacy">Privacy</Link>
+      </p>
     </div>
   );
 }

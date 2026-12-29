@@ -5,6 +5,8 @@ import {
   suggestedQuestions,
   coachGreeting,
   localFallbackReply,
+  quickTipsGreeting,
+  QUICK_TIP_QUESTIONS,
 } from './coach';
 import { makeSession, makeProfile } from './test-helpers';
 import { toLocalDateKey } from './dates';
@@ -108,6 +110,13 @@ describe('coach: greeting + fallback', () => {
     expect(localFallbackReply(ctx, 'why am I plateauing?').toLowerCase()).toContain('velocity');
     expect(localFallbackReply(ctx, 'does wind matter?').toLowerCase()).toContain('headwind');
     expect(localFallbackReply(null, 'anything at all').length).toBeGreaterThan(0);
+  });
+
+  it('labels quick tips honestly and only suggests topics it can answer', () => {
+    expect(quickTipsGreeting(buildAthleteContext(makeProfile(), []))).toContain('Quick tips mode');
+    for (const q of QUICK_TIP_QUESTIONS) {
+      expect(localFallbackReply(null, q)).not.toContain("don't have a quick tip");
+    }
   });
 });
 

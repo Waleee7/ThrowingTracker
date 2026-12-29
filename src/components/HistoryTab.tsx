@@ -1,5 +1,6 @@
 'use client';
 
+import { fromDateKey } from '@/lib/dates';
 import { useState } from 'react';
 import { Session, HistoryView, WeeklyMonthlyStats } from '@/lib/types';
 import { EVENTS } from '@/lib/constants';
@@ -83,7 +84,7 @@ function RecentView({
     <div className="history-list">
       {visible.map((session) => {
         const event = EVENTS.find((e) => e.id === session.event);
-        const dateObj = new Date(session.date);
+        const dateObj = fromDateKey(session.date);
         const dateOptions: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
         if (dateObj.getFullYear() !== new Date().getFullYear()) {
           dateOptions.year = 'numeric';

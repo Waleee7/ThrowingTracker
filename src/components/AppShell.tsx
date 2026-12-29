@@ -19,6 +19,9 @@ import WeeklyRecap from '@/components/WeeklyRecap';
 import StorageAlert from '@/components/StorageAlert';
 import { getEffectiveLevel } from '@/lib/athlete-level';
 import { haptic } from '@/lib/haptics';
+import LaunchSplash from '@/components/LaunchSplash';
+import { isAppRoute } from '@/lib/routes';
+import { isSampleSession } from '@/lib/seed';
 
 // Most-used first so they stay visible if a narrow screen scrolls the row;
 // Profile holds the conventional last slot.
@@ -36,6 +39,22 @@ const NAV = [
 ];
 
 export default function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+
+  // Legal and 404 pages: no chrome, no onboarding gate, no splash.
+  if (!isAppRoute(pathname)) return <>{children}</>;
+
+  // The splash keeps a stable slot so it isn't remounted (and replayed) as the
+  // screen underneath swaps from loading to onboarding or Home.
+  return (
+    <>
+      <LaunchSplash />
+      <AppScreens>{children}</AppScreens>
+    </>
+  );
+}
+
+function AppScreens({ children }: { children: ReactNode }) {
   const app = useApp();
   const pathname = usePathname();
   const initials = (app.profile.name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'ME';
@@ -119,7 +138,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
         })}
       </nav>
 
-      <main className="main" id="main-content">{children}</main>
+      <main className="main" id="main-content">
+        {app.sessions.some(isSampleSession) && (
+          <div className="sample-banner" role="status">
+            <span><strong>Sample data.</strong> These throws aren&apos;t yours.</span>
+            <button type="button" onClick={app.removeSample}>Remove</button>
+          </div>
+        )}
+        {children}
+      </main>
 
       <StorageAlert />
 

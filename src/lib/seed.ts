@@ -24,7 +24,7 @@ function log(pairs: Array<[number, boolean]>): ThrowEntry[] {
  * A realistic ~6-week training block for a HS/college discus + shot thrower.
  * All distances are canonical meters; implements in kg. Two competition days
  * carry a throw-by-throw log (with fouls) to exercise the W5 schema, and the
- * regional meet is a PR. Used for demos, empty-state testing, and onboarding.
+ * regional meet is a PR. Offered on the empty Home screen; AppShell labels it while present.
  */
 export function generateSampleSessions(): Session[] {
   const sessions: Session[] = [];
@@ -117,4 +117,11 @@ export function loadSampleData(): number {
   const sample = generateSampleSessions();
   storage.setSessions([...existing, ...sample]);
   return sample.length;
+}
+
+export const isSampleSession = (s: Pick<Session, 'id'>): boolean => String(s.id).startsWith('sample-');
+
+/** Remove the sample block, keeping everything the athlete logged. */
+export function removeSampleData(): void {
+  storage.setSessions(storage.getSessions().filter((s) => !isSampleSession(s)));
 }

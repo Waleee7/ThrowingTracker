@@ -17,7 +17,7 @@ export const HAPTIC_PATTERNS: Record<HapticName, number | number[]> = {
   pr: [20, 40, 20, 40, 30, 60, 90],
 };
 
-const STORAGE_KEY = 'throwingHaptics';
+export const HAPTICS_STORAGE_KEY = 'throwingHaptics';
 
 let enabledOverride: boolean | null = null;
 
@@ -26,7 +26,7 @@ export function isHapticsEnabled(): boolean {
   if (enabledOverride !== null) return enabledOverride;
   try {
     if (typeof localStorage === 'undefined') return true;
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(HAPTICS_STORAGE_KEY);
     return raw === null ? true : JSON.parse(raw) !== false;
   } catch {
     return true;
@@ -36,7 +36,7 @@ export function isHapticsEnabled(): boolean {
 export function setHapticsEnabled(enabled: boolean): void {
   enabledOverride = enabled;
   try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, JSON.stringify(enabled));
+    if (typeof localStorage !== 'undefined') localStorage.setItem(HAPTICS_STORAGE_KEY, JSON.stringify(enabled));
   } catch {
     // storage unavailable — the in-memory override still applies this session
   }

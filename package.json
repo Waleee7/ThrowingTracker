@@ -1,15 +1,15 @@
 {
   "name": "throwing-tracker",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "Track & field throwing training log — Shot Put, Discus, Hammer, Weight Throw, Javelin",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1",

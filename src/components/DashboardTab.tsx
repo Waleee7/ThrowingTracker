@@ -1,5 +1,6 @@
 'use client';
 
+import { fromDateKey } from '@/lib/dates';
 import { useState } from 'react';
 import { Session, Profile, PersonalBest, TabId } from '@/lib/types';
 import { EVENTS } from '@/lib/constants';
@@ -38,7 +39,7 @@ export default function DashboardTab({ sessions, profile, onNavigate, onStartMee
   const lastSession = latestSession(sessions);
   const lastEvent = lastSession ? EVENTS.find((e) => e.id === lastSession.event) : null;
   const lastDateStr = lastSession
-    ? new Date(lastSession.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    ? fromDateKey(lastSession.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
     : '';
 
   const hour = new Date().getHours();
@@ -167,7 +168,7 @@ function nudgeText(available: boolean, score: number): string {
 
 function PRCard({ pb, others, eventName, distanceUnit, athleteName }: { pb: PersonalBest; others: PersonalBest[]; eventName: string; distanceUnit: DistanceUnit; athleteName?: string }) {
   const [shareMsg, setShareMsg] = useState('');
-  const dateStr = new Date(pb.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const dateStr = fromDateKey(pb.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
   const handleShare = async () => {
     haptic('tap');

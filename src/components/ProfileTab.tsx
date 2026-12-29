@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { Profile } from '@/lib/types';
 import { formatDistance, parseDistanceToMeters, type DistanceUnit } from '@/lib/units';
 import { EVENTS, HEIGHT_UNITS, WEIGHT_UNITS, DISTANCE_UNITS } from '@/lib/constants';
-import { exportToJSON, exportToCSV, importFromJSON } from '@/lib/export';
-import { loadSampleData } from '@/lib/seed';
-import { storage } from '@/lib/storage';
-import { clearAllMedia } from '@/lib/media-storage';
+import { exportToJSON, exportToCSV } from '@/lib/export';
+import { restoreFromFile, FLASH_KEY } from '@/lib/restore';
+import { deleteAllData } from '@/lib/data';
 import { toLocalDateKey } from '@/lib/dates';
 import { useApp } from '@/context/AppContext';
 import { haptic, isHapticsEnabled, setHapticsEnabled, hapticsSupported } from '@/lib/haptics';
@@ -15,10 +15,9 @@ import { haptic, isHapticsEnabled, setHapticsEnabled, hapticsSupported } from '@
 interface ProfileTabProps {
   profile: Profile;
   onSave: (profile: Profile) => void;
-  onDataImported: () => void;
 }
 
-export default function ProfileTab({ profile, onSave, onDataImported }: ProfileTabProps) {
+export default function ProfileTab({ profile, onSave }: ProfileTabProps) {
   const app = useApp();
   const [name, setName] = useState(profile.name);
   const [hapticsOn, setHapticsOn] = useState(() => isHapticsEnabled());
@@ -37,8 +36,17 @@ export default function ProfileTab({ profile, onSave, onDataImported }: ProfileT
   const [distanceUnit, setDistanceUnit] = useState<DistanceUnit>(profile.distanceUnit ?? 'm');
   const [saveMsg, setSaveMsg] = useState('');
   const [importMsg, setImportMsg] = useState('');
-  const [seedMsg, setSeedMsg] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Confirmation carried across the reload that follows an import.
+  useEffect(() => {
+    try {
+      const msg = sessionStorage.getItem(FLASH_KEY);
+      if (!msg) return;
+      sessionStorage.removeItem(FLASH_KEY);
+      setImportMsg(msg);
+    } catch { /* storage blocked: nothing to show */ }
+  }, []);
 
   const handleSave = () => {
     // Spread the existing profile first so tier/onboarding fields (grade, prs,
@@ -76,57 +84,34 @@ export default function ProfileTab({ profile, onSave, onDataImported }: ProfileT
     setHeightInches('');
   };
 
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const content = event.target?.result as string;
-      const result = importFromJSON(content, 'merge');
-      if (result.success) {
-        setImportMsg(`Imported ${result.sessionsImported} new sessions`);
-        onDataImported();
-      } else {
-        setImportMsg(`Error: ${result.error}`);
-      }
-      setTimeout(() => setImportMsg(''), 3000);
-    };
-    reader.readAsText(file);
     e.target.value = '';
+    if (!file) return;
+    const error = await restoreFromFile(file);
+    setImportMsg(error ? `Error: ${error}` : '');
   };
 
-  const handleLoadSample = () => {
-    const existing = storage.getSessions();
+  const handleExportCSV = () => {
+    if (app.sessions.length === 0) {
+      setImportMsg('No sessions to export yet');
+      return;
+    }
+    exportToCSV();
+  };
+
+  const handleDeleteAll = async () => {
     if (
-      existing.length > 0 &&
       !window.confirm(
-        `You already have ${existing.length} session(s). Add the sample training block on top? Your existing data is kept.`,
+        'Delete ALL data on this device? Your profile, sessions, goals, photos and videos will be permanently removed. Export a backup first if you might want them back. This cannot be undone.',
       )
     ) {
       return;
     }
-    const added = loadSampleData();
-    onDataImported();
-    setSeedMsg(`✓ Added ${added} sample sessions`);
-    setTimeout(() => setSeedMsg(''), 2500);
-  };
-
-  const handleLogout = async () => {
-    if (
-      !window.confirm(
-        'Log out and clear ALL data on this device? This removes your profile, sessions, and videos and returns you to setup. This cannot be undone.',
-      )
-    ) {
-      return;
+    if (!(await deleteAllData())) {
+      window.alert('Your training log was deleted, but saved videos could not be cleared. To remove them, clear this site\'s data in your browser settings.');
     }
-    storage.clearAll();
-    try {
-      await clearAllMedia();
-    } catch {
-      // proceed with the reset regardless of media-clear errors
-    }
-    window.location.reload();
+    window.location.assign('/');
   };
 
   const initials =
@@ -475,30 +460,38 @@ export default function ProfileTab({ profile, onSave, onDataImported }: ProfileT
         {saveMsg || 'Save Profile'}
       </button>
 
-      {/* Data & Account */}
+      {/* Your data */}
       <section className="profile-section">
-        <h3 className="profile-section-title">Data &amp; Account</h3>
+        <h3 className="profile-section-title">Your data</h3>
+        <p className="field-hint data-hint">
+          Everything is stored only on this device. Clearing your browser or losing your phone loses it,
+          so export a backup now and then. Videos and large photos are not included in the file.
+        </p>
         <div className="data-buttons">
-          <button className="secondary-button" onClick={exportToJSON}>Export JSON</button>
-          <button className="secondary-button" onClick={exportToCSV}>Export CSV</button>
-          <button className="secondary-button" onClick={() => fileInputRef.current?.click()}>Import Data</button>
-          <button className="secondary-button" onClick={handleLoadSample}>Load Sample Data</button>
+          <button type="button" className="secondary-button" onClick={exportToJSON}>Export backup</button>
+          <button type="button" className="secondary-button" onClick={() => fileInputRef.current?.click()}>Import backup</button>
+          <button type="button" className="secondary-button" onClick={handleExportCSV}>Export CSV</button>
           <input
             ref={fileInputRef}
             type="file"
-            accept=".json"
+            accept=".json,application/json"
             style={{ display: 'none' }}
             onChange={handleImport}
           />
         </div>
-        {importMsg && <p className="import-msg">{importMsg}</p>}
-        {seedMsg && <p className="import-msg">{seedMsg}</p>}
+        {importMsg && <p className="import-msg" role="status">{importMsg}</p>}
 
         <div className="danger-zone">
-          <button className="logout-button" onClick={handleLogout}>Log Out &amp; Reset</button>
-          <p className="danger-hint">Clears all data on this device and returns to setup.</p>
+          <button type="button" className="logout-button" onClick={handleDeleteAll}>Delete all data</button>
+          <p className="danger-hint">Removes everything from this device and returns to setup.</p>
         </div>
       </section>
+
+      <nav className="legal-links" aria-label="About">
+        <Link href="/privacy">Privacy</Link>
+        <Link href="/terms">Terms</Link>
+        <a href="https://github.com/Waleee7/ThrowingTracker/issues" target="_blank" rel="noreferrer">Report a problem</a>
+      </nav>
     </div>
   );
 }

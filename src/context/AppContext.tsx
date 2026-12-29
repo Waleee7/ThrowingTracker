@@ -15,7 +15,7 @@ import { getNewlyUnlocked, getUnlockedAchievements, Achievement } from '@/lib/ac
 import { calculateStreak } from '@/lib/analytics';
 import { storage } from '@/lib/storage';
 import { deleteMedia } from '@/lib/media-storage';
-import { loadSampleData } from '@/lib/seed';
+import { loadSampleData, removeSampleData, isSampleSession } from '@/lib/seed';
 import { setGoal } from '@/lib/goals';
 import { buildWeeklyRecap, type WeeklyRecapData } from '@/lib/recap';
 import { weekStartKey } from '@/lib/dates';
@@ -49,7 +49,7 @@ interface AppContextValue {
   removeSession: (id: string) => void;
   navigateTab: (tab: TabId) => void;
   loadSample: () => void;
-  onDataImported: () => void;
+  removeSample: () => void;
   darkMode: boolean;
   toggleDarkMode: () => void;
   showOnboarding: boolean;
@@ -132,7 +132,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!loaded || !recapEnabled || sessions.length === 0) return;
     const currentWeek = weekStartKey(new Date());
     if (storage.getRecapLastShown() === currentWeek) return;
-    const data = buildWeeklyRecap(sessions);
+    // Never recap the sample block as if the athlete had trained it.
+    const data = buildWeeklyRecap(sessions.filter((s) => !isSampleSession(s)));
     if (data) {
       setRecapData(data);
       setShowRecap(true);
@@ -228,8 +229,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [sessions, deleteSession]);
 
   const cancelEdit = useCallback(() => { setEditSession(null); router.push('/history'); }, [router]);
-  const onDataImported = useCallback(() => { reloadSessions(); }, [reloadSessions]);
   const loadSample = useCallback(() => { loadSampleData(); reloadSessions(); router.push('/'); }, [reloadSessions, router]);
+  const removeSample = useCallback(() => { removeSampleData(); reloadSessions(); }, [reloadSessions]);
   const completeOnboarding = useCallback((partial: Partial<Profile>) => {
     setProfile({ ...profile, ...partial });
     setShowOnboarding(false);
@@ -288,7 +289,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value: AppContextValue = {
     loaded, profile, setProfile, sessions, distanceUnit, streak,
     editSession, saveSession, startEditSession, cancelEdit, removeSession,
-    navigateTab, loadSample, onDataImported,
+    navigateTab, loadSample, removeSample,
     darkMode, toggleDarkMode,
     showOnboarding, completeOnboarding,
     showMeetDay, startMeetDay, exitMeetDay, saveMeet, priorBestByEvent,

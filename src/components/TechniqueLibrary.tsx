@@ -114,7 +114,7 @@ export default function TechniqueLibrary({ initialEvent }: { initialEvent?: stri
       </div>
 
       <p className="tech-disclaimer">
-        Phase 1 — coaching cues. Video form demos are coming. Always work with your coach for live feedback.
+        General coaching cues, not medical advice and not a replacement for your coach.
       </p>
     </div>
   );

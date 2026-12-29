@@ -1,5 +1,6 @@
 import { Profile, Session, Meet, GoalMark } from './types';
 import type { FilmSessionRecord } from './film';
+import { HAPTICS_STORAGE_KEY } from './haptics';
 
 const PROFILE_KEY = 'throwingProfile';
 const SESSIONS_KEY = 'throwingSessions';
@@ -98,6 +99,7 @@ export const storage = {
     [
       PROFILE_KEY, SESSIONS_KEY, LAST_EXPORT_KEY, DARK_MODE_KEY, SCHEMA_VERSION_KEY,
       MEETS_KEY, GOALS_KEY, RECAP_ENABLED_KEY, RECAP_LAST_SHOWN_KEY, FILM_SESSIONS_KEY,
+      HAPTICS_STORAGE_KEY,
     ].forEach((k) =>
       localStorage.removeItem(k),
     );

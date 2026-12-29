@@ -13,6 +13,7 @@ import { calculatePersonalBests } from './personal-bests';
 import { computeReadiness } from './readiness';
 import { calculateStreak } from './analytics';
 import { countFouls } from './throws';
+import { fromDateKey } from './dates';
 import { formatDistance, type DistanceUnit } from './units';
 
 export interface CoachMessage {
@@ -75,10 +76,10 @@ export function buildAthleteContext(profile: Profile, sessions: Session[]): Athl
   const unit = (profile.distanceUnit ?? 'm') as DistanceUnit;
   const sorted = sessions
     .slice()
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    .sort((a, b) => fromDateKey(b.date).getTime() - fromDateKey(a.date).getTime());
 
   const cutoff = Date.now() - 14 * DAY_MS;
-  const last14 = sorted.filter((s) => new Date(s.date).getTime() >= cutoff);
+  const last14 = sorted.filter((s) => fromDateKey(s.date).getTime() >= cutoff);
   const last14Throws = last14.reduce((sum, s) => sum + Math.max(0, s.throws), 0);
   const last14AvgRpe =
     last14.length > 0 ? last14.reduce((sum, s) => sum + s.rpe, 0) / last14.length : 0;

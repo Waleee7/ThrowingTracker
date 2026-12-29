@@ -1,6 +1,7 @@
 import { Session, Profile, Meet, GoalMark } from './types';
 import { storage } from './storage';
 import { DEFAULT_PROFILE } from './constants';
+import { toLocalDateKey } from './dates';
 import { isHapticsEnabled, setHapticsEnabled } from './haptics';
 
 interface ExportData {
@@ -47,7 +48,7 @@ export function exportToJSON(): void {
   download(
     JSON.stringify(data, null, 2),
     'application/json',
-    `throwing-tracker-backup-${data.exportDate.split('T')[0]}.json`,
+    `throwing-tracker-backup-${toLocalDateKey()}.json`,
   );
   storage.setLastExport(data.exportDate);
 }
@@ -88,7 +89,7 @@ export function exportToCSV(): void {
     headers.map(csvCell).join(','),
     ...rows.map((r) => r.map(csvCell).join(',')),
   ].join('\n');
-  download(csv, 'text/csv', `throwing-tracker-sessions-${new Date().toISOString().split('T')[0]}.csv`);
+  download(csv, 'text/csv', `throwing-tracker-sessions-${toLocalDateKey()}.csv`);
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> =>

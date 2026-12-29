@@ -70,7 +70,8 @@ export function distanceToDisplayNumber(meters: number, unit: DistanceUnit): num
  * 'ft' accepts: decimal feet ("199.5"), feet+inches ("199' 6\"", "199'6", "199-6", "199 6")
  */
 export function parseDistanceToMeters(input: string, unit: DistanceUnit): number {
-  const raw = input.trim();
+  // Phone keyboards turn ' and " into curly quotes or primes.
+  const raw = input.trim().replace(/[\u2018\u2019\u2032]/g, "'").replace(/[\u201C\u201D\u2033]/g, '"');
   if (!raw) return NaN;
 
   if (unit === 'm') {

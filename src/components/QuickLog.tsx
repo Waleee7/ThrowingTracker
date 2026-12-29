@@ -167,7 +167,7 @@ export default function QuickLog({ profile, sessions, onSave, onFullForm }: Quic
             ref={inputRef}
             className="ql-mark"
             type="text"
-            inputMode="decimal"
+            inputMode={unit === 'ft' ? 'text' : 'decimal'}
             enterKeyHint="done"
             autoComplete="off"
             autoFocus

@@ -4,7 +4,7 @@ import { useState, useRef } from 'react';
 import Link from 'next/link';
 import { Session, Profile, SessionType, MediaAttachment, ThrowEntry, LandingPoint } from '@/lib/types';
 import { EVENTS, RPE_SCALE, RPE_EMOJI, sectorAngleForEvent } from '@/lib/constants';
-import { toLocalDateKey } from '@/lib/dates';
+import { toLocalDateKey, fromDateKey } from '@/lib/dates';
 import { formatDistance, parseDistanceToMeters } from '@/lib/units';
 import { storeMedia, deleteMedia } from '@/lib/media-storage';
 import { deriveSessionMetrics, countFouls } from '@/lib/throws';
@@ -45,7 +45,7 @@ export default function LogTab({ profile, onSave, editSession, onCancelEdit, ses
   const lastForEvent = (eventId: string): Session | undefined =>
     sessions
       .filter((s) => s.event === eventId)
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
+      .sort((a, b) => fromDateKey(b.date).getTime() - fromDateKey(a.date).getTime())[0];
   const [autoFilled, setAutoFilled] = useState(false);
 
   // W7 tier UX: rookies get a friendlier, simpler surface (emoji RPE here).
@@ -502,7 +502,7 @@ export default function LogTab({ profile, onSave, editSession, onCancelEdit, ses
                 <label className="label">{isRookie ? 'Best throw' : distanceUnit === 'ft' ? 'Best (ft/in)' : 'Best (m)'}</label>
                 <input
                   type={distanceUnit === 'ft' ? 'text' : 'number'}
-                  inputMode="decimal"
+                  inputMode={distanceUnit === 'ft' ? 'text' : 'decimal'}
                   step="0.01"
                   className={`input${errors.best ? ' error' : ''}`}
                   value={bestMark}
@@ -516,7 +516,7 @@ export default function LogTab({ profile, onSave, editSession, onCancelEdit, ses
                 <label className="label">{isRookie ? 'Average throw' : distanceUnit === 'ft' ? 'Avg (ft/in)' : 'Avg (m)'}</label>
                 <input
                   type={distanceUnit === 'ft' ? 'text' : 'number'}
-                  inputMode="decimal"
+                  inputMode={distanceUnit === 'ft' ? 'text' : 'decimal'}
                   step="0.01"
                   className={`input${errors.avg ? ' error' : ''}`}
                   value={avgMark}
@@ -584,7 +584,7 @@ export default function LogTab({ profile, onSave, editSession, onCancelEdit, ses
                     <span className="throw-num">{i + 1}</span>
                     <input
                       type={distanceUnit === 'ft' ? 'text' : 'number'}
-                      inputMode="decimal"
+                      inputMode={distanceUnit === 'ft' ? 'text' : 'decimal'}
                       step="0.01"
                       className="input throw-mark-input"
                       value={r.foul ? '' : r.mark}

@@ -1,4 +1,5 @@
 import { Session } from './types';
+import { fromDateKey, toLocalDateKey } from './dates';
 
 export interface Readiness {
   available: boolean;
@@ -13,7 +14,7 @@ function loadOf(s: Session): number {
 }
 
 function daysBetween(a: Date, b: Date): number {
-  return Math.floor((a.getTime() - b.getTime()) / 86_400_000);
+  return Math.round((a.getTime() - b.getTime()) / 86_400_000);
 }
 
 /**
@@ -38,14 +39,14 @@ export function computeReadiness(sessions: Session[]): Readiness {
   const d28 = new Date(now);
   d28.setDate(now.getDate() - 28);
 
-  const last7 = sessions.filter((s) => new Date(s.date) >= d7);
-  const last28 = sessions.filter((s) => new Date(s.date) >= d28);
+  const last7 = sessions.filter((s) => fromDateKey(s.date) >= d7);
+  const last28 = sessions.filter((s) => fromDateKey(s.date) >= d28);
 
   const acute = last7.reduce((sum, s) => sum + loadOf(s), 0);
   const chronicWeekly = last28.reduce((sum, s) => sum + loadOf(s), 0) / 4;
 
-  const lastTs = sessions.reduce((max, s) => Math.max(max, new Date(s.date).getTime()), 0);
-  const daysSinceLast = Math.max(0, daysBetween(now, new Date(lastTs)));
+  const lastTs = sessions.reduce((max, s) => Math.max(max, fromDateKey(s.date).getTime()), 0);
+  const daysSinceLast = Math.max(0, daysBetween(fromDateKey(toLocalDateKey(now)), new Date(lastTs)));
 
   const avgRpe7 = last7.length ? last7.reduce((sum, s) => sum + s.rpe, 0) / last7.length : 0;
 

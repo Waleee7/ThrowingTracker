@@ -54,13 +54,13 @@ export default function ProgressChart({ sessions, distanceUnit }: ProgressChartP
 
     let filtered = sessions;
     if (cutoff) {
-      filtered = sessions.filter((s) => new Date(s.date) >= cutoff);
+      filtered = sessions.filter((s) => fromDateKey(s.date) >= cutoff);
     }
     if (selectedEvents.length > 0) {
       filtered = filtered.filter((s) => selectedEvents.includes(s.event));
     }
 
-    return filtered.slice().sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    return filtered.slice().sort((a, b) => fromDateKey(a.date).getTime() - fromDateKey(b.date).getTime());
   }, [sessions, dateRange, selectedEvents]);
 
   const activeEvents = useMemo(() => {

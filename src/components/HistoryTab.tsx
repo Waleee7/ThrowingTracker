@@ -63,7 +63,7 @@ function RecentView({
   const [visibleCount, setVisibleCount] = useState(20);
 
   const sorted = sessions.slice().sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+    (a, b) => fromDateKey(b.date).getTime() - fromDateKey(a.date).getTime()
   );
 
   if (sorted.length === 0) {
@@ -111,7 +111,7 @@ function RecentView({
               <span>&bull;</span>
               <span>RPE: {session.rpe}/10</span>
               <span>&bull;</span>
-              <span>{session.throws} throws</span>
+              <span>{session.throws} {session.throws === 1 ? 'throw' : 'throws'}</span>
               {session.throwLog && countFouls(session.throwLog) > 0 && (
                 <>
                   <span>&bull;</span>

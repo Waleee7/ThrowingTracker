@@ -2,7 +2,7 @@
 // Pure helpers so the flow is unit-testable without a DOM.
 import type { Profile, Session, ThrowEntry } from './types';
 import { deriveSessionMetrics } from './throws';
-import { toLocalDateKey } from './dates';
+import { toLocalDateKey, fromDateKey } from './dates';
 import { parseDistanceToMeters, type DistanceUnit } from './units';
 import { suggestImplementKg } from './implements';
 
@@ -26,7 +26,7 @@ export const MAX_PLAUSIBLE_METERS = 120;
 
 export function latestSession(sessions: Session[]): Session | null {
   if (sessions.length === 0) return null;
-  return sessions.reduce((a, b) => (new Date(b.date).getTime() >= new Date(a.date).getTime() ? b : a));
+  return sessions.reduce((a, b) => (fromDateKey(b.date).getTime() >= fromDateKey(a.date).getTime() ? b : a));
 }
 
 export function standardImplementKg(event: string, sex: Profile['sex']): number {

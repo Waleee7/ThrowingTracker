@@ -5546,7 +5546,7 @@ textarea:focus-visible, [tabindex]:focus-visible {
 .app .main { padding-bottom: calc(var(--nav-h) + 28px + env(safe-area-inset-bottom)); }
 .app .tab-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, 1fr);
   overflow: visible; height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
-  background: color-mix(in srgb, var(--surface) 96%, transparent); border-top: 1px solid var(--hair); border-bottom: 0; }
+  background: var(--surface); border-top: 1px solid var(--hair); border-bottom: 0; }
 .app .tab-secondary { display: none; }
 .app .tab-home { order: 1; } .app .tab-history { order: 2; } .app .tab-log { order: 3; } .app .tab-progress { order: 4; } .app .tab-coach { order: 5; }
 .app .tab-button { min-width: 0; min-height: 48px; justify-content: center; padding: 8px 2px; gap: 3px; border-bottom: 0; position: relative; }
@@ -5602,9 +5602,10 @@ textarea:focus-visible, [tabindex]:focus-visible {
 .app .pr-others li { font-size: 13px; padding: 6px 12px; border: 1px solid var(--hair); border-radius: var(--radius-pill); color: var(--text-muted); }
 .app .pr-others b { color: var(--text); font-weight: 700; margin-left: 4px; }
 .app .pb-share { width: 36px; height: 36px; min-width: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--hair); background: var(--surface); color: var(--text-2); font-size: 11px; font-weight: 700; cursor: pointer; position: static; }
-.app .session-feed-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+/* Best gets the extra room: a feet-and-inches mark must stay on one line. */
+.app .session-feed-stats { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .app .session-feed-stats > div { display: flex; flex-direction: column; gap: 2px; }
-.app .sf-val { font-family: var(--font-display); font-size: 26px; line-height: 1.1; color: var(--text); }
+.app .sf-val { white-space: nowrap; font-family: var(--font-display); font-size: clamp(22px, 6.4vw, 26px); line-height: 1.1; color: var(--text); }
 .app .sf-label { font-size: 12px; color: var(--text-muted); }
 .app .spark-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hair); display: flex; flex-direction: column; gap: 4px; }
 .app .coach-nudge { display: flex; align-items: center; justify-content: space-between; gap: 14px; text-decoration: none; color: inherit;
@@ -5641,7 +5642,7 @@ textarea:focus-visible, [tabindex]:focus-visible {
 .app .ql-events { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; margin: 0 -16px; padding-inline: 16px; scrollbar-width: none; }
 .app .ql-events::-webkit-scrollbar { display: none; }
 .app .ql-chip { flex: 0 0 auto; min-height: 44px; padding: 0 18px; border-radius: var(--radius-pill); border: 1px solid var(--hair); background: var(--surface); color: var(--text-2); font: 600 15px var(--font-sans); cursor: pointer; transition: background var(--dur-press), color var(--dur-press); }
-.app .ql-chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+.app .ql-chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
 .app .ql-card { padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 6px; }
 .app .ql-label { display: flex; justify-content: space-between; align-items: baseline; font: 600 12px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
 .app .ql-hint { text-transform: none; letter-spacing: 0; font-size: 12.5px; color: var(--accent); }
@@ -5688,7 +5689,7 @@ textarea:focus-visible, [tabindex]:focus-visible {
 .app .history-header { display: flex; align-items: baseline; gap: 10px; }
 .app .history-date { font: 700 15px var(--font-sans); color: var(--text); }
 .app .history-event { font: 600 13px var(--font-sans); color: var(--accent); text-transform: none; letter-spacing: 0; }
-.app .competition-badge { margin-left: auto; font: 700 10.5px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--text); padding: 3px 8px; border-radius: var(--radius-pill); }
+.app .competition-badge { margin-left: auto; font: 700 10.5px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--bg); background: var(--text); padding: 3px 8px; border-radius: var(--radius-pill); }
 .app .history-stats { font-size: 13px; color: var(--text-2); margin-top: 6px; }
 .app .history-notes { background: none; padding: 0; margin-top: 8px; font-size: 14px; color: var(--text-muted); font-style: normal; }
 .app .history-meet { font-size: 13px; font-weight: 600; margin-top: 6px; }
@@ -5740,7 +5741,7 @@ textarea:focus-visible, [tabindex]:focus-visible {
 .app .tech-focus { color: var(--text); font-weight: 400; }
 .app .tech-hero .eyebrow { color: var(--text-muted); }
 .app .tech-event-chip, .app .tech-variation-tab { text-transform: none; letter-spacing: 0; font-size: 14px; }
-.app .tech-event-chip.active { background: var(--text); border-color: var(--text); color: #fff; }
+.app .tech-event-chip.active { background: var(--text); border-color: var(--text); color: var(--bg); }
 .app .tech-phase, .app .tech-fault { border-radius: var(--radius-lg); box-shadow: none; }
 .app .tech-phase-num { font-family: var(--font-sans); font-weight: 700; }
 .app .tech-fault-bad { color: var(--accent); }

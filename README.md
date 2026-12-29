@@ -1,6 +1,6 @@
 <h1 align="center">
   <a href="https://github.com/Waleee7/ThrowingTracker">
-    <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=700&size=36&duration=2000&pause=9999&color=C8FF00&center=true&vCenter=true&repeat=false&width=520&height=50&lines=ThrowingTracker+v3.0" alt="ThrowingTracker v3.0" />
+    <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=700&size=36&duration=2000&pause=9999&color=C8FF00&center=true&vCenter=true&repeat=false&width=520&height=50&lines=ThrowingTracker+v3.5" alt="ThrowingTracker v3.5" />
   </a>
 </h1>
 
@@ -38,8 +38,8 @@ ThrowingTracker was built to solve these specific problems.
   <li><strong>Competition Day Is Manual:</strong> Meet Day Mode tracks six attempts, fouls, and live bests with a minimal, distraction-free interface and animated PB celebration alerts.</li>
   <li><strong>Landing Zone Patterns Are Invisible:</strong> Canvas-based sector diagram plots multi-session scatter to reveal directional tendencies.</li>
   <li><strong>Video Review Requires Expensive Software:</strong> Slow-motion playback, frame-stepping, and drawing annotations included — all stored locally in IndexedDB.</li>
-  <li><strong>Data Is Locked In or Lost:</strong> Export to JSON or CSV anytime. No accounts, no subscriptions, no cloud lock-in.</li>
-  <li><strong>Fully Local Architecture:</strong> Runs entirely in the browser. PWA-ready and offline-capable.</li>
+  <li><strong>Data Is Locked In or Lost:</strong> Export a JSON backup or CSV anytime and restore it on a new device. No accounts, no subscriptions, no cloud lock-in.</li>
+  <li><strong>Local First:</strong> The training log lives on your device and opens with no signal. The one server feature is the Coach (see Data Storage).</li>
 </ul>
 
 <h2>⚡ Quick Start (Step-by-Step)</h2>
@@ -73,29 +73,34 @@ ThrowingTracker was built to solve these specific problems.
 </ol>
 
 <p>
-Install on your phone: open in Safari or Chrome → tap "Add to Home Screen" → runs offline in full-screen mode.  
-Deploy: connect to Vercel or build with <code>npm run build</code> and deploy /out to any static host.
+Install on your phone: open in Safari or Chrome → tap "Add to Home Screen" → opens full-screen and works offline after the first visit.<br/>
+Deploy: a server host such as Vercel (the coach route needs one; static export is not supported).
+</p>
+
+<p>
+Checks: <code>npm test</code>, <code>npm run typecheck</code>, <code>npm run build</code>.<br/>
+Environment (all optional): <code>ANTHROPIC_API_KEY</code> turns on the live AI coach (without it the Coach screen runs in Quick tips mode), <code>COACH_MODEL</code> overrides the model, <code>NEXT_PUBLIC_SITE_URL</code> sets the canonical URL. The coach route accepts same-origin requests only, caps request size and rate limits per IP. That limit is in memory, so on serverless it is best effort: set a spend limit on the API key.
 </p>
 
 <h2>Features</h2>
 <table>
 <tr>
-  <td align="center"><strong>Dashboard</strong><br/>Stats grid, PB cards, streak counter, compact achievement badges.</td>
-  <td align="center"><strong>Session Logging</strong><br/>Event selection, individual throws, RPE, notes, media attachments.</td>
+  <td align="center"><strong>Home</strong><br/>Readiness ring, weekly stats, PR card, last session, meet countdown.</td>
+  <td align="center"><strong>Session Logging</strong><br/>Three-tap quick log, or the full form with RPE, notes, media and landing map.</td>
   <td align="center"><strong>Meet Day Mode</strong><br/>Six attempts, mark/foul entry, live best, animated PB alerts.</td>
   <td align="center"><strong>Progress Charts</strong><br/>Line charts, weekly volume bars, RPE overlays.</td>
 </tr>
 <tr>
   <td align="center"><strong>Landing Zones</strong><br/>Canvas sector map with multi-session scatter analysis.</td>
-  <td align="center"><strong>Video Analysis</strong><br/>Slow-mo 0.25x–1x, frame stepping, annotation overlay.</td>
+  <td align="center"><strong>Film Room</strong><br/>Slow-mo, frame stepping, drawing and voice-over on your own video.</td>
   <td align="center"><strong>Personal Bests</strong><br/>Auto-calculated all-time & season PBs, animated alerts.</td>
   <td align="center"><strong>Achievements</strong><br/>16 badges across milestone, streak, competition, volume, special.</td>
 </tr>
 <tr>
-  <td align="center"><strong>Data Export</strong><br/>JSON for backup, CSV for spreadsheets, JSON import merge/replace.</td>
+  <td align="center"><strong>Data Export</strong><br/>JSON backup and restore, CSV for spreadsheets, delete all data.</td>
   <td align="center"><strong>Dark Mode</strong><br/>Full dark theme with proper contrast throughout.</td>
-  <td align="center"><strong>PWA</strong><br/>Offline-ready, installable on phone, optimized manifest & SVGs.</td>
-  <td align="center"><strong>Onboarding</strong><br/>3-step first-time flow — under 30 seconds to first session.</td>
+  <td align="center"><strong>PWA</strong><br/>Installable, offline app shell, launch screen.</td>
+  <td align="center"><strong>Onboarding</strong><br/>Short setup that picks your level and implement weights, or restores a backup.</td>
 </tr>
 </table>
 
@@ -113,9 +118,9 @@ Deploy: connect to Vercel or build with <code>npm run build</code> and deploy /o
   <li>Special: Multi-Event Athlete, Full Season Tracker</li>
 </ul>
 
-<h2>🎨 Design (v3.0 — Broadcast Sports Editorial)</h2>
+<h2>🎨 Design</h2>
 <p>
-v3 rebuilds the visual system around a TV-broadcast athletics aesthetic: a dark-ink default register with a rationed electric-lime accent, Fraunces display headlines, JetBrains Mono data/eyebrows, and big tabular stat numbers. Personal bests read as the live signal (lime), every event has its own identity hue, and the dashboard, onboarding, and Season Wrapped are anchored by cinematic, baked-in imagery. A clean paper register is one tap away. The whole thing is token-driven (Tailwind v4 <code>@theme</code>), so light/dark stay in sync and the palette lives in one place.
+White base, electric orange (<code>#FF5A1F</code>), Anton for display and Inter for the interface, mobile-first with a bottom dock on phones and a dark mode. Tokens live in <code>src/app/globals.css</code>.
 </p>
 
 <h2>🛠️ Tech Stack</h2>
@@ -124,61 +129,33 @@ v3 rebuilds the visual system around a TV-broadcast athletics aesthetic: a dark-
   <td align="center"><strong>Framework</strong><br/>Next.js 16 with App Router, serverless coach route, Vercel integration.</td>
   <td align="center"><strong>Language</strong><br/>TypeScript strict mode, type safety across data & analytics.</td>
   <td align="center"><strong>UI</strong><br/>React 19, component architecture, hooks for state management.</td>
-  <td align="center"><strong>Styling</strong><br/>Tailwind CSS v4 token system (Broadcast Sports Editorial), dark-first + paper registers.</td>
+  <td align="center"><strong>Styling</strong><br/>Tailwind CSS v4 token system, light and dark.</td>
 </tr>
 <tr>
   <td align="center"><strong>Charts</strong><br/>Recharts — line, bar, composed charts.</td>
   <td align="center"><strong>Canvas</strong><br/>HTML5 sector map & video annotation overlay.</td>
   <td align="center"><strong>Video</strong><br/>HTML5 Video API, slow-mo, frame stepping.</td>
-  <td align="center"><strong>Storage</strong><br/>localStorage + IndexedDB, fully offline-capable.</td>
+  <td align="center"><strong>Storage</strong><br/>localStorage + IndexedDB, hand-written service worker for offline.</td>
 </tr>
 </table>
 
 <h2>💾 Data Storage</h2>
 <ul>
-  <li><strong>throwingProfile</strong>: name, height, weight, events, notes (localStorage)</li>
-  <li><strong>throwingSessions</strong>: all session & competition logs (localStorage)</li>
-  <li><strong>throwingDarkMode</strong>: theme preference (localStorage)</li>
-  <li><strong>IndexedDB media-store</strong>: videos/images as binary data</li>
+  <li><strong>localStorage</strong>: profile, sessions, meets, goals, film session records and settings</li>
+  <li><strong>IndexedDB</strong>: videos, large photos and voice-overs (not included in backups)</li>
+  <li><strong>Server</strong>: only Coach messages and a summary of the log are sent, and on to Anthropic when a key is set. Details at <code>/privacy</code>.</li>
 </ul>
 <p>Export regularly. Clearing browser data will permanently delete all stored info.</p>
 
 <h2>📂 Source Tree</h2>
 <pre>
 src/
-├── app/
-│   ├── layout.tsx
-│   ├── page.tsx
-│   └── globals.css
-├── components/
-│   ├── DashboardTab.tsx
-│   ├── LogTab.tsx
-│   ├── HistoryTab.tsx
-│   ├── ProfileTab.tsx
-│   ├── MeetDayMode.tsx
-│   ├── ProgressChart.tsx
-│   ├── SectorMap.tsx
-│   ├── ThrowScatter.tsx
-│   ├── VideoPlayer.tsx
-│   ├── AchievementBadges.tsx
-│   ├── AchievementToast.tsx
-│   ├── PRAlert.tsx
-│   ├── Onboarding.tsx
-│   ├── Icons.tsx
-│   ├── TabButton.tsx
-│   └── FloatingElements.tsx
-├── lib/
-│   ├── types.ts
-│   ├── constants.ts
-│   ├── storage.ts
-│   ├── analytics.ts
-│   ├── personal-bests.ts
-│   ├── achievements.ts
-│   ├── export.ts
-│   └── media-storage.ts
-└── hooks/
-    ├── useProfile.ts
-    └── useSessions.ts
+├── app/          routes: / log coach technique progress history profile privacy terms, api/coach
+├── components/   screens and UI
+├── context/      app-wide state
+├── hooks/        profile, sessions, voice capture
+└── lib/          storage, backup, analytics, coach, launch splash (with tests)
+public/sw.js      offline service worker
 </pre>
 
 <h2>🤝 Contributing</h2>

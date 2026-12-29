@@ -1,6 +1,7 @@
 // Home-feed helpers (pure → unit-testable).
 import type { Session, PersonalBest } from './types';
 import { latestSession } from './quick-log';
+import { fromDateKey } from './dates';
 
 export interface SparkSeries {
   kind: 'attempts' | 'trend';
@@ -20,7 +21,7 @@ export function sparkSeries(last: Session | null, sessions: Session[], trendLen 
   }
   const trend = sessions
     .filter((s) => s.event === last.event && s.bestMark > 0)
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .sort((a, b) => fromDateKey(a.date).getTime() - fromDateKey(b.date).getTime())
     .slice(-trendLen)
     .map((s) => s.bestMark);
   return trend.length >= 2 ? { kind: 'trend', values: trend } : null;

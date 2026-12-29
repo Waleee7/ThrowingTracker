@@ -1,5 +1,33 @@
 # Changelog
 
+## [3.5.0] — 2026-12-29 — Public launch readiness
+
+### Added
+- **Launch screen**: the logo's implement takes a turn in the ring, releases along the arc and lands (1.45 s, once per session, tap to skip, static under reduced motion).
+- **Feed-style Home, bottom dock, three-tap quick log and haptics** (merged from `feat/gauntlet-polish`), tokenized colours, chart error boundaries and storage alert (PR #5), javelin's 28.96° landing sector (PR #4).
+- `/privacy` and `/terms`, not-found and error screens, Open Graph image, robots and sitemap.
+- Offline support through a hand-written service worker (never caches `/api`).
+- Backups now include meets, goals and preferences; restore from first-run setup.
+- "Quick tips mode" label when no live AI is available.
+
+### Changed
+- `/api/coach` requires same origin, caps body, chat and context size, and rate limits per IP (in memory, best effort on serverless).
+- Imports are validated field by field and confirmed before touching existing data.
+- "Log Out & Reset" is now "Delete all data".
+- Sample data is labelled on screen, removable in one tap, and left out of the weekly recap.
+- Dropped the `lint` script (`next lint` no longer exists in Next 16); added `typecheck`.
+- `npm audit fix`: 0 known vulnerabilities.
+
+### Fixed
+- Dates showed, sorted and counted a day early west of UTC (a throw logged today read as yesterday).
+- Feet-and-inches marks: phone smart quotes parse, and mark fields open a keyboard that can type them.
+- Bottom dock no longer lets page text show through.
+- Javelin sector on the Progress landing map.
+
+### Removed
+- "Load Sample Data" button in Profile (the empty Home screen still offers it).
+- "Offline demo" and "Video form demos are coming" wording.
+
 ## [3.4.0] — 2026-06-13 — Fable 5 turn-up: full tokenization + resilience pass
 
 ### Changed

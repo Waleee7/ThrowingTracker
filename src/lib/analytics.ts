@@ -1,5 +1,5 @@
 import { Session, WeeklyMonthlyStats, EventStats } from './types';
-import { toLocalDateKey } from './dates';
+import { toLocalDateKey, fromDateKey } from './dates';
 
 /**
  * Smart streak: counts TRAINING DAYS, and a single rest day never breaks the
@@ -33,7 +33,7 @@ export function calculateStreak(sessions: Session[]): number {
 }
 
 function getStatsForPeriod(sessions: Session[], cutoffDate: Date): WeeklyMonthlyStats {
-  const filtered = sessions.filter((s) => new Date(s.date) >= cutoffDate);
+  const filtered = sessions.filter((s) => fromDateKey(s.date) >= cutoffDate);
 
   return {
     count: filtered.length,

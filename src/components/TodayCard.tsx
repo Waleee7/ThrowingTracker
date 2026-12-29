@@ -3,6 +3,7 @@
 // Glanceable "Today" decision card (roadmap P1-4). Answers "what's my status
 // today?" in <10s: one Fraunces hero stat + one supporting line. No graph.
 
+import { fromDateKey } from '@/lib/dates';
 import { Session, Profile } from '@/lib/types';
 import { formatDistance } from '@/lib/units';
 import { calculateStreak } from '@/lib/analytics';
@@ -15,7 +16,7 @@ export default function TodayCard({ sessions, profile }: { sessions: Session[]; 
   const readiness = computeReadiness(sessions);
 
   const last = sessions.length
-    ? sessions.slice().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0]
+    ? sessions.slice().sort((a, b) => fromDateKey(b.date).getTime() - fromDateKey(a.date).getTime())[0]
     : null;
 
   // Hero stat counts up scoreboard-style (animates the canonical meters, then

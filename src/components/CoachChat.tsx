@@ -115,9 +115,7 @@ export default function CoachChat() {
               role: 'assistant',
               content: aborted
                 ? '_(stopped)_'
-                : navigator.onLine
-                  ? "I couldn't reach the coach just now. Give it another shot in a moment."
-                  : "You're offline, and the coach needs a connection. Logging and your history still work.",
+                : "I couldn't reach the coach. It needs a connection, so check your signal and try again. Logging and your history work without one.",
             };
           }
           return next;

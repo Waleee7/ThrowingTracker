@@ -235,7 +235,7 @@ export default function MeetDayMode({ distanceUnit, profile, priorBestByEvent, o
             <div className="distance-entry">
               <input
                 type={distanceUnit === 'ft' ? 'text' : 'number'}
-                inputMode="decimal"
+                inputMode={distanceUnit === 'ft' ? 'text' : 'decimal'}
                 step="0.01"
                 className="distance-input"
                 value={distanceInput}

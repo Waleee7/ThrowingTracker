@@ -21,7 +21,7 @@ export default function ProgressPage() {
         </ChartErrorBoundary>
       </div>
       <ChartErrorBoundary label="PR timeline">
-        <PRTimeline sessions={app.sessions} distanceUnit={app.distanceUnit} />
+        <PRTimeline sessions={app.sessions} distanceUnit={app.distanceUnit} athleteName={app.profile.name} />
       </ChartErrorBoundary>
     </div>
   );

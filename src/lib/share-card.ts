@@ -31,7 +31,7 @@ const FG = '#FFFFFF';
 const FG_MUTED = '#A1A1AA';
 
 /** Resolve the concrete (next/font-mangled) family list behind a CSS var. */
-function resolveFamily(cssVar: string, fallback: string): string {
+export function resolveFamily(cssVar: string, fallback: string): string {
   if (typeof document === 'undefined') return fallback;
   const probe = document.createElement('span');
   probe.style.fontFamily = `var(${cssVar})`;
@@ -43,7 +43,7 @@ function resolveFamily(cssVar: string, fallback: string): string {
   return fam || fallback;
 }
 
-function drawLogoMark(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
+export function drawLogoMark(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
   // The brand mark (ring / sector / trajectory / ball) in 48-unit art space.
   const u = (n: number) => x + (n / 48) * s;
   const v = (n: number) => y + (n / 48) * s;
@@ -73,7 +73,7 @@ function drawLogoMark(ctx: CanvasRenderingContext2D, x: number, y: number, s: nu
 }
 
 /** Shrink-to-fit a single line of text. Returns the px size actually used. */
-function fitText(
+export function fitText(
   ctx: CanvasRenderingContext2D,
   text: string,
   family: string,
@@ -182,20 +182,13 @@ export async function renderShareCard(data: ShareCardData): Promise<Blob> {
 
 export type ShareOutcome = 'shared' | 'downloaded' | 'failed';
 
-/** Render + hand to the native share sheet, falling back to a download. */
-export async function shareCard(data: ShareCardData, filename = 'throwingtracker.png'): Promise<ShareOutcome> {
-  let blob: Blob;
-  try {
-    blob = await renderShareCard(data);
-  } catch {
-    return 'failed';
-  }
-
-  const file = new File([blob], filename, { type: 'image/png' });
+/** Hand a finished file to the native share sheet, falling back to a download. */
+export async function shareBlob(blob: Blob, title: string, filename: string): Promise<ShareOutcome> {
+  const file = new File([blob], filename, { type: blob.type || 'image/png' });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
     try {
-      await nav.share({ files: [file], title: data.title });
+      await nav.share({ files: [file], title });
       return 'shared';
     } catch (e) {
       // user closed the sheet — treat as done, not as a failure to punish
@@ -214,6 +207,15 @@ export async function shareCard(data: ShareCardData, filename = 'throwingtracker
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     return 'downloaded';
+  } catch {
+    return 'failed';
+  }
+}
+
+/** Render a stat card and share it. */
+export async function shareCard(data: ShareCardData, filename = 'throwingtracker.png'): Promise<ShareOutcome> {
+  try {
+    return await shareBlob(await renderShareCard(data), data.title, filename);
   } catch {
     return 'failed';
   }

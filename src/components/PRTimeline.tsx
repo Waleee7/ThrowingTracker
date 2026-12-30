@@ -4,10 +4,11 @@
 // best moved, a node on the rail ("road to 199"). Derived from sessions, no
 // new tracking.
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Session } from '@/lib/types';
 import { EVENTS, EVENT_COLORS } from '@/lib/constants';
 import { formatDistance, type DistanceUnit } from '@/lib/units';
+import PRAlert from '@/components/PRAlert';
 
 interface Milestone {
   event: string;
@@ -41,7 +42,9 @@ function buildMilestones(sessions: Session[]): Milestone[] {
   return out.reverse(); // newest first
 }
 
-export default function PRTimeline({ sessions, distanceUnit }: { sessions: Session[]; distanceUnit: DistanceUnit }) {
+export default function PRTimeline({ sessions, distanceUnit, athleteName }: { sessions: Session[]; distanceUnit: DistanceUnit; athleteName?: string }) {
+  const [playing, setPlaying] = useState<Milestone | null>(null);
+  const stop = useCallback(() => setPlaying(null), []);
   const milestones = useMemo(() => buildMilestones(sessions), [sessions]);
   const eventsPresent = useMemo(
     () => EVENTS.filter((e) => milestones.some((m) => m.event === e.id)),
@@ -101,10 +104,30 @@ export default function PRTimeline({ sessions, distanceUnit }: { sessions: Sessi
                   {new Date(m.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                 </div>
               </div>
+              <button
+                type="button"
+                className="prtl-play"
+                onClick={() => setPlaying(m)}
+                aria-label={`Watch the ${formatDistance(m.mark, distanceUnit)} ${ev?.name || m.event} flight`}
+              >
+                Watch
+              </button>
             </li>
           );
         })}
       </ol>
+      {playing && (
+        <PRAlert
+          eventId={playing.event}
+          eventName={EVENTS.find((e) => e.id === playing.event)?.name || playing.event}
+          date={playing.date}
+          newMark={playing.mark}
+          previousBest={playing.first ? null : playing.mark - playing.delta}
+          distanceUnit={distanceUnit}
+          athleteName={athleteName}
+          onClose={stop}
+        />
+      )}
     </div>
   );
 }

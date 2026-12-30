@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.6.0] — 2026-12-29 — PR Flight
+
+### Added
+- **PR Flight**: a new best now plays as a flight. The implement leaves the ring, passes the dashed line of the old best and lands beside something the same length ("Longer than an Olympic pool"). Drawn to scale for all five events.
+- Share it as a 1080x1920 picture or a five-second video, with your own photo or a frame from your own clip behind it. Photos stay on the device.
+- "Watch" on every PR Timeline entry replays that flight.
+
+### Changed
+- Under reduced motion the finished card shows straight away.
+
+### Removed
+- PR confetti and the old PR pop-up.
+
 ## [3.5.0] — 2026-12-29 — Public launch readiness
 
 ### Added

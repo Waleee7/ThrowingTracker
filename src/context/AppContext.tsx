@@ -30,7 +30,9 @@ const TAB_PATHS: Record<TabId, string> = {
 };
 
 interface PrAlertState {
+  eventId: string;
   eventName: string;
+  date: string;
   newMark: number;
   previousBest: number | null;
 }
@@ -199,7 +201,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const prResult = checkForNewPR(sessions, session);
     addSession(session);
     if (prResult.isPR) {
-      setPrAlert({ eventName: prResult.eventName, newMark: session.bestMark, previousBest: prResult.previousBest });
+      setPrAlert({ eventId: session.event, date: session.date, eventName: prResult.eventName, newMark: session.bestMark, previousBest: prResult.previousBest });
       haptic('pr'); // celebratory pattern replaces the plain save tick
     } else {
       haptic('success');

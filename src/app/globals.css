@@ -2267,97 +2267,93 @@ body {
 }
 
 /* ============================================================================
-   PR ALERT
+   PR FLIGHT (full-screen celebration; always dark, like the shared card)
    ============================================================================ */
-
-.pr-alert-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-  transition: background 0.4s;
-  pointer-events: none;
-}
-
-.pr-alert-overlay.visible {
-  background: rgba(0, 0, 0, 0.6);
-  pointer-events: all;
-}
-
-.pr-alert-card {
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-ink) 100%);
-  color: #fff;
-  padding: 40px 32px;
-  border-radius: 20px;
-  text-align: center;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-  transform: scale(0.5);
-  opacity: 0;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.pr-alert-card.visible {
-  transform: scale(1);
-  opacity: 1;
-}
-
-.pr-alert-emoji {
-  font-size: 60px;
-  margin-bottom: 8px;
-  animation: bounce 0.6s ease-in-out infinite alternate;
-}
 
 @keyframes bounce {
   from { transform: translateY(0); }
   to { transform: translateY(-10px); }
 }
 
-.pr-alert-title {
-  font-size: 32px;
-  font-weight: 900;
-  letter-spacing: 0.05em;
-  margin-bottom: 8px;
-}
-
-.pr-alert-event {
-  font-size: 16px;
-  font-weight: 600;
-  opacity: 0.8;
-  margin-bottom: 4px;
-}
-
-.pr-alert-mark {
-  font-size: 48px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  margin-bottom: 4px;
-}
-
-.pr-alert-improvement {
-  font-size: 14px;
-  opacity: 0.8;
-  margin-bottom: 16px;
-}
-
-.pr-alert-dismiss {
-  padding: 12px 32px;
-  background: rgba(255, 255, 255, 0.2);
+.flight {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
+  background: #0a0a0b;
   color: #fff;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-radius: 10px;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-family: inherit;
+  outline: none;
+  overflow-y: auto;
 }
 
-.pr-alert-dismiss:hover {
-  background: rgba(255, 255, 255, 0.3);
+.flight-canvas {
+  flex: 0 1 auto;
+  min-height: 260px;
+  max-width: 100%;
+  max-height: calc(100dvh - 236px);
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
 }
+
+.flight-panel { width: 100%; max-width: 400px; }
+
+.flight-message {
+  min-height: 20px;
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.flight-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.flight-panel button {
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  background: #1c1c20;
+  color: #fff;
+  font: 600 15px/1.2 var(--font-sans), sans-serif;
+  cursor: pointer;
+}
+
+.flight-panel button.flight-main { background: #c8ff00; border-color: #c8ff00; color: #0a0a0b; }
+.flight-panel button.flight-done { width: 100%; margin-top: 8px; background: transparent; border-color: transparent; }
+.flight-panel button:disabled { opacity: 0.5; cursor: default; }
+.flight-panel button:focus-visible, .flight-scrub input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.flight-scrub { display: block; margin-bottom: 4px; font-size: 14px; }
+.flight-scrub input { display: block; width: 100%; height: 36px; accent-color: #c8ff00; }
+
+/* Short, wide screens: card on the left, buttons on the right */
+@media (max-height: 560px) and (orientation: landscape) {
+  .flight { flex-direction: row; }
+  .flight-canvas { max-height: calc(100dvh - 24px); }
+  .flight-panel { max-width: 320px; }
+}
+
+.prtl-play {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: 600 14px/1 var(--font-sans), sans-serif;
+  cursor: pointer;
+}
+
+.prtl-node:has(.prtl-play) .prtl-body { padding-right: 84px; min-height: 44px; }
 
 /* ============================================================================
    FIELD BACKGROUND (Throwing sector theme)
@@ -3967,32 +3963,6 @@ body {
   color: #9db4cc;
 }
 
-/* ===== W7: PR confetti (rookie) + big CTA ===== */
-.confetti-layer {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.confetti-piece {
-  position: absolute;
-  top: -16px;
-  width: 9px;
-  height: 14px;
-  border-radius: 2px;
-  opacity: 0.9;
-  animation-name: confetti-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: 1;
-}
-
-@keyframes confetti-fall {
-  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-  100% { transform: translateY(110vh) rotate(540deg); opacity: 0.85; }
-}
-
 .primary-button.big-cta {
   padding: 20px;
   font-size: 18px;
@@ -4290,7 +4260,7 @@ textarea:focus-visible, [tabindex]:focus-visible {
 
   /* display titles → Fraunces */
   & .tab-title, & .stat-value, & .readiness-score, & .profile-name, & .empty-title,
-  & .onboarding-title, & .pr-alert-title, & .pr-alert-mark, & .coach-hero-title,
+  & .onboarding-title, & .coach-hero-title,
   & .session-event, & .readiness-label { font-family: var(--font-display); letter-spacing: -0.01em; color: var(--text); }
   & .tab-title { font-weight: 600; text-shadow: none; font-size: clamp(28px, 6vw, 44px); }
   & .stat-value, & .readiness-score, & .profile-name, & .empty-title { font-weight: 600; }
@@ -4375,12 +4345,6 @@ textarea:focus-visible, [tabindex]:focus-visible {
   & .foul-toggle.active { background: color-mix(in srgb, var(--color-foul) 30%, transparent); border-color: var(--color-foul); color: var(--text); }
 
   /* PR alert → lime lower-third */
-  & .pr-alert-card { background: var(--color-ink-800); border: 1px solid var(--accent); color: var(--color-fg); box-shadow: var(--shadow-lift); }
-  & .pr-alert-title { color: var(--accent); }
-  & .pr-alert-mark { color: var(--color-fg); font-variant-numeric: tabular-nums; }
-  & .pr-alert-event, & .pr-alert-improvement { color: var(--color-fg-muted); }
-  & .pr-alert-dismiss { background: var(--accent); color: var(--color-on-lime); border: none; font-family: var(--font-mono); text-transform: uppercase; }
-  & .pr-alert-dismiss:hover { background: var(--color-lime-soft); }
 
   /* coach */
   & .coach-chip { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-family: var(--font-mono); }
@@ -4945,31 +4909,6 @@ textarea:focus-visible, [tabindex]:focus-visible {
 
 .prtl-event {
   font-weight: 700;
-}
-
-/* ---- PR alert: share action row ---- */
-.pr-alert-actions {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 18px;
-}
-
-.pr-alert-share {
-  padding: 12px 22px;
-  background: transparent;
-  color: #fff;
-  border: 2px solid rgba(255, 255, 255, 0.45);
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-family: inherit;
-}
-
-.pr-alert-share:hover {
-  background: rgba(255, 255, 255, 0.18);
 }
 
 /* ---- PB card: share button ---- */

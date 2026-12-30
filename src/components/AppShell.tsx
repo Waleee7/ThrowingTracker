@@ -17,7 +17,6 @@ import AchievementToast from '@/components/AchievementToast';
 import SeasonWrapped from '@/components/SeasonWrapped';
 import WeeklyRecap from '@/components/WeeklyRecap';
 import StorageAlert from '@/components/StorageAlert';
-import { getEffectiveLevel } from '@/lib/athlete-level';
 import { haptic } from '@/lib/haptics';
 import LaunchSplash from '@/components/LaunchSplash';
 import { isAppRoute } from '@/lib/routes';
@@ -152,11 +151,12 @@ function AppScreens({ children }: { children: ReactNode }) {
 
       {app.prAlert && (
         <PRAlert
+          eventId={app.prAlert.eventId}
           eventName={app.prAlert.eventName}
+          date={app.prAlert.date}
           newMark={app.prAlert.newMark}
           previousBest={app.prAlert.previousBest}
           distanceUnit={app.distanceUnit}
-          confetti={getEffectiveLevel(app.profile) === 'rookie'}
           athleteName={app.profile.name}
           onClose={app.dismissPrAlert}
         />
